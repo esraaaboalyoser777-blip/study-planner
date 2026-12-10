@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خطة المذاكرة</title>
+<style>
+  body {
+    margin: 0;
+    padding: 18px 14px 30px;
+    font-family: system-ui, Tahoma, sans-serif;
+    background: #f2f5f7;
+    color: #1d2b36;
+  }
+  h1 { font-size: 24px; margin: 4px 0 18px; }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.07);
+  }
+  label { display: block; font-size: 13px; color: #5b6b78; margin-bottom: 6px; }
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    border: 1.5px solid #d6dfe6;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    background: #fbfcfd;
+  }
+  button {
+    width: 100%;
+    padding: 13px;
+    font-size: 17px;
+    font-family: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: #12a37a;
+    border: none;
+    border-radius: 12px;
+  }
+  #msg { font-size: 13px; color: #c0392b; min-height: 18px; margin: 10px 0 0; }
+  .item {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    border-right: 5px solid #12a37a;
+  }
+  .days { font-size: 13px; color: #e07b39; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>خطة المذاكرة</h1>
+
+  <div class="card">
+    <label>اسم المادة</label>
+    <input type="text" id="subject" placeholder="مثال: برمجة بايثون">
+    <label>تاريخ الامتحان</label>
+    <input type="date" id="examDate">
+    <button id="addBtn">أضف المادة</button>
+    <p id="msg"></p>
+  </div>
+
+  <div id="list"></div>
+
+<script>
+  const subject = document.getElementById("subject");
+  const examDate = document.getElementById("examDate");
+  const addBtn = document.getElementById("addBtn");
+  const list = document.getElementById("list");
+  const msg = document.getElementById("msg");
+
+  msg.textContent = "جاهز ✅";
+
+  function daysLeft(dateText) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const exam = new Date(dateText);
+    return Math.round((exam - today) / 86400000);
+  }
+
+  function showSubject(name, dateText) {
+    const d = daysLeft(dateText);
+    let text = "فاضل " + d + " يوم";
+    if (d === 0) text = "الامتحان النهاردة";
+    if (d < 0) text = "الامتحان عدّى";
+
+    const item = document.createElement("div");
+    item.className = "item";
+    item.innerHTML = "<b>" + name + "</b><span class='days'>" + text + "</span>";
+    list.appendChild(item);
+  }
+
+  addBtn.onclick = function () {
+    if (subject.value === "" || examDate.value === "") {
+      msg.textContent = "اكتبي اسم المادة وتاريخ الامتحان الأول";
+      return;
+    }
+    msg.textContent = "";
+    showSubject(subject.value, examDate.value);
+    subject.value = "";
+    examDate.value = "";
+  };
+</script>
+</body>
+</html>
