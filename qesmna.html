@@ -245,6 +245,7 @@ input[type=date].input,input[type=time].input{color-scheme:light}
       <a href="#sec-lectures">محاضرات النهاردة</a>
       <a href="#sec-exams">الامتحانات الجاية</a>
       <a href="#sec-quiz">أسئلة</a>
+      <a href="#sec-notes">مذكرات</a>
       <button type="button" id="lockBtn">تسجيل الخروج</button>
     </nav>
   </header>
@@ -408,71 +409,15 @@ input[type=date].input,input[type=time].input{color-scheme:light}
         <h3>أسئلة</h3>
         <span class="count" id="quizCount">25 سؤال</span>
       </div>
-      <div class="qcard">
-        <div class="head">
-          <div class="avatar">Net</div>
-          <div class="t">
-            <p class="name">شبكات</p>
-            <p class="who">10 أسئلة: IP و private و public و subnet و WAN و LAN.</p>
-          </div>
-        </div>
-        <button class="btn btn-primary" type="button" id="quizStart">ابدأ أسئلة الشبكات</button>
-      </div>
+      <div id="quizSets"></div>
+    </div>
 
-      <div class="qcard" style="margin-top:10px">
-        <div class="head">
-          <div class="avatar">Py</div>
-          <div class="t">
-            <p class="name">بايثون</p>
-            <p class="who">15 سؤال: الأساسيات و if و else و elif.</p>
-          </div>
-        </div>
-        <button class="btn btn-primary" type="button" id="pyStart">ابدأ أسئلة بايثون</button>
+    <div class="sec" id="sec-notes" style="display:none">
+      <div class="sec-head">
+        <h3>مذكرات</h3>
+        <span class="count" id="notesCount">0</span>
       </div>
-
-      <div class="qcard" style="margin-top:10px">
-        <div class="head">
-          <div class="avatar">ICDL</div>
-          <div class="t">
-            <p class="name">ICDL</p>
-            <p class="who">10 أسئلة: مكونات الكمبيوتر وويندوز والملفات والإنترنت والأمان.</p>
-          </div>
-        </div>
-        <button class="btn btn-primary" type="button" id="icdStart">ابدأ أسئلة ICDL</button>
-      </div>
-
-      <div class="qcard" style="margin-top:10px">
-        <div class="head">
-          <div class="avatar">A+</div>
-          <div class="t">
-            <p class="name">A+</p>
-            <p class="who">10 أسئلة: المعالج والذاكرة والتخزين ووحدات الإدخال والإخراج.</p>
-          </div>
-        </div>
-        <button class="btn btn-primary" type="button" id="apStart">ابدأ أسئلة A+</button>
-      </div>
-
-      <div class="qcard" style="margin-top:10px">
-        <div class="head">
-          <div class="avatar">En</div>
-          <div class="t">
-            <p class="name">إنجليزي</p>
-            <p class="who">20 سؤال: a و an، الضمائر، الماضي البسيط، have و had، والنفي.</p>
-          </div>
-        </div>
-        <button class="btn btn-primary" type="button" id="enStart">ابدأ أسئلة الإنجليزي</button>
-      </div>
-
-      <div class="qcard" style="margin-top:10px">
-        <div class="head">
-          <div class="avatar">HR</div>
-          <div class="t">
-            <p class="name">تنمية بشرية</p>
-            <p class="who">10 أسئلة: الثقة بالنفس والتواصل وإدارة الوقت والقيادة.</p>
-          </div>
-        </div>
-        <button class="btn btn-primary" type="button" id="hdStart">ابدأ أسئلة التنمية البشرية</button>
-      </div>
+      <div id="notesList"></div>
     </div>
 
     <div class="tags"><span>تعلم</span><i></i><span>ابنِ</span><i></i><span>تواصل</span><i></i><span>اصنع أثرًا</span></div>
@@ -511,6 +456,7 @@ input[type=date].input,input[type=time].input{color-scheme:light}
 
 </div>
 
+<script src="data.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1077,13 +1023,26 @@ input[type=date].input,input[type=time].input{color-scheme:light}
   ];
 
   var SETS = {
-    net: { name: "شبكات", data: QUIZ },
-    py:  { name: "بايثون", data: PYQ },
-    icd: { name: "ICDL", data: ICQ },
-    aplus: { name: "A+", data: ASQ },
-    en: { name: "إنجليزي", data: ENQ },
-    hd: { name: "تنمية بشرية", data: HDQ }
+    net: { name: "شبكات", short: "Net", data: QUIZ },
+    py:  { name: "بايثون", short: "Py", data: PYQ },
+    icd: { name: "ICDL", short: "ICDL", data: ICQ },
+    aplus: { name: "A+", short: "A+", data: ASQ },
+    en: { name: "إنجليزي", short: "En", data: ENQ },
+    hd: { name: "تنمية بشرية", short: "HR", data: HDQ }
   };
+  var EXTRA = (typeof QESMNA_DATA !== "undefined" && QESMNA_DATA) ? QESMNA_DATA : {};
+  var EXTRA_Q = EXTRA.questions || [];
+  var EXTRA_N = EXTRA.notes || [];
+
+  EXTRA_Q.forEach(function (item) {
+    if (!item || !item.q || !item.options || !item.options.length) return;
+    var nm = String(item.subject || "أسئلة القسم").trim();
+    var k = null;
+    Object.keys(SETS).forEach(function (key) { if (SETS[key].name === nm) k = key; });
+    if (!k) { k = "x" + nm; SETS[k] = { name: nm, data: [] }; }
+    SETS[k].data.push(item);
+  });
+
   var ACTIVE = QUIZ;
   var ACTIVE_NAME = "شبكات";
 
@@ -1312,7 +1271,8 @@ input[type=date].input,input[type=time].input{color-scheme:light}
     $("todayLine").textContent = new Date().toLocaleDateString("ar-EG-u-nu-latn", {
       weekday: "long", day: "numeric", month: "long"
     });
-    $("quizCount").textContent = (QUIZ.length + PYQ.length + ICQ.length + ASQ.length + ENQ.length + HDQ.length) + " سؤال";
+    renderQuizCards();
+    renderNotes();
     renderSubjects();
     renderLectures();
     renderExams();
@@ -1499,12 +1459,59 @@ input[type=date].input,input[type=time].input{color-scheme:light}
     show("viewQuiz");
     quizRender();
   }
-  $("quizStart").addEventListener("click", function () { startQuiz("net"); });
-  $("pyStart").addEventListener("click", function () { startQuiz("py"); });
-  $("icdStart").addEventListener("click", function () { startQuiz("icd"); });
-  $("apStart").addEventListener("click", function () { startQuiz("aplus"); });
-  $("enStart").addEventListener("click", function () { startQuiz("en"); });
-  $("hdStart").addEventListener("click", function () { startQuiz("hd"); });
+  function renderQuizCards() {
+    var box = $("quizSets");
+    if (!box) return;
+    box.innerHTML = "";
+    var total = 0, first = true;
+    Object.keys(SETS).forEach(function (k) {
+      var st = SETS[k];
+      total += st.data.length;
+      if (!st.data.length) return;
+      var card = el("div", "qcard");
+      if (!first) card.style.marginTop = "10px";
+      first = false;
+      var head = el("div", "head");
+      head.appendChild(el("div", "avatar", st.short || st.name.slice(0, 3)));
+      var t = el("div", "t");
+      t.appendChild(el("p", "name", st.name));
+      t.appendChild(el("p", "who", st.data.length + " سؤال: اختيار من متعدد، وشرح بعد كل إجابة."));
+      head.appendChild(t);
+      card.appendChild(head);
+      var b = el("button", "btn btn-primary", "ابدأ أسئلة " + st.name);
+      b.type = "button";
+      b.addEventListener("click", function () { startQuiz(k); });
+      card.appendChild(b);
+      box.appendChild(card);
+    });
+    var cnt = $("quizCount");
+    if (cnt) cnt.textContent = total + " سؤال";
+  }
+
+  function renderNotes() {
+    var sec = $("sec-notes"), list = $("notesList");
+    if (!sec || !list) return;
+    list.innerHTML = "";
+    var shown = 0;
+    EXTRA_N.forEach(function (n) {
+      if (!n || !n.url) return;
+      var a = document.createElement("a");
+      a.className = "qcard";
+      a.href = n.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.style.cssText = "display:block;margin-top:10px;text-decoration:none;color:inherit";
+      var t = el("div", "t");
+      t.appendChild(el("p", "name", n.title || "مذكرة"));
+      t.appendChild(el("p", "who", n.type === "video" ? "فيديو" : "ملف PDF"));
+      a.appendChild(t);
+      list.appendChild(a);
+      shown++;
+    });
+    if (!shown) { sec.style.display = "none"; return; }
+    sec.style.display = "";
+    $("notesCount").textContent = shown + " ملف";
+  }
   $("quizNext").addEventListener("click", function () {
     if (quizIndex < ACTIVE.length - 1) {
       quizIndex++;
